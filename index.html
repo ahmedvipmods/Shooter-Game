@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shooter Game</title>
+
+<style>
+body{margin:0;font-family:Arial;overflow:hidden}
+
+#game{
+width:100vw;height:100vh;
+background:linear-gradient(#87CEEB,#fff);
+position:relative;
+}
+
+#player{
+position:absolute;
+bottom:20px;
+font-size:40px;
+transition:0.1s;
+}
+
+.enemy{
+position:absolute;
+font-size:35px;
+}
+
+.bullet{
+position:absolute;
+width:8px;height:8px;
+background:red;
+border-radius:50%;
+}
+
+#ui{
+position:absolute;
+top:10px;
+left:10px;
+z-index:10;
+display:flex;
+flex-direction:column;
+gap:6px;
+}
+
+.panel{
+background:rgba(0,0,0,0.6);
+color:white;
+padding:8px;
+border-radius:10px;
+font-weight:bold;
+}
+
+button{
+padding:6px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+#icons{
+display:flex;
+gap:10px;
+}
+
+svg{
+width:28px;height:28px;
+fill:white;
+cursor:pointer;
+}
+
+#toast{
+position:absolute;
+top:60px;
+left:50%;
+transform:translateX(-50%);
+background:black;
+color:white;
+padding:8px 12px;
+border-radius:10px;
+display:none;
+z-index:30;
+}
+
+#startScreen,#endScreen{
+position:absolute;inset:0;
+background:rgba(0,0,0,0.9);
+color:white;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:100;
+}
+
+#endScreen{display:none}
+
+input{padding:10px;margin:5px;border-radius:10px;border:none}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="toast"></div>
+
+<!-- 🟢 شاشة البداية -->
+<div id="startScreen">
+<h1>Shooter Game 🔥</h1>
+<p>تصميم احمد حامد</p>
+<input id="name" placeholder="اسمك هنا (الاسم الافتراضي: احمد)">
+<button onclick="startGame()">بدء</button>
+</div>
+
+<!-- 💀 شاشة الخسارة -->
+<div id="endScreen">
+<h1>💀 خسرت!</h1>
+<button onclick="restart()">🔁 إعادة المحاولة</button>
+</div>
+
+<div id="ui">
+
+<div class="panel">
+👤 اللاعب: <span id="pname">أحمد</span>
+</div>
+
+<div class="panel">
+🔥 وضع الغش
+<input type="checkbox" id="cheat">
+</div>
+
+<div class="panel">
+🤖 تصويب تلقائي
+<input type="checkbox" id="ai">
+</div>
+
+<div class="panel">
+🔊 صوت
+<input type="checkbox" id="sound" checked>
+</div>
+
+<div class="panel" id="icons">
+
+<!-- واتساب -->
+<svg onclick="openWA()" viewBox="0 0 448 512">
+<path fill="rgb(99, 230, 190)" d="M380.9 97.1c-41.9-42-97.7-65.1-157-65.1-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480 117.7 449.1c32.4 17.7 68.9 27 106.1 27l.1 0c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3 18.6-68.1-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6zM325.1 300.5c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6z"/>
+</svg>
+
+<!-- فيسبوك -->
+<svg onclick="openFB()" viewBox="0 0 24 24">
+<path d="M22 12a10 10 0 1 0-11.5 9.9v-7H8v-3h2.5V9.5c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12H17l-.5 3h-2.5v7A10 10 0 0 0 22 12z"/>
+</svg>
+
+<!-- تيك توك -->
+<svg onclick="openTT()" viewBox="0 0 448 512">
+<path fill="rgb(255, 212, 59)" d="M448.5 209.9c-44 .1-87-13.6-122.8-39.2l0 178.7c0 33.1-10.1 65.4-29 92.6s-45.6 48-76.6 59.6-64.8 13.5-96.9 5.3-60.9-25.9-82.7-50.8-35.3-56-39-88.9 2.9-66.1 18.6-95.2 40-52.7 69.6-67.7 62.9-20.5 95.7-16l0 89.9c-15-4.7-31.1-4.6-46 .4s-27.9 14.6-37 27.3-14 28.1-13.9 43.9 5.2 31 14.5 43.7 22.4 22.1 37.4 26.9 31.1 4.8 46-.1 28-14.4 37.2-27.1 14.2-28.1 14.2-43.8l0-349.4 88 0c-.1 7.4 .6 14.9 1.9 22.2 3.1 16.3 9.4 31.9 18.7 45.7s21.3 25.6 35.2 34.6c19.9 13.1 43.2 20.1 67 20.1l0 87.4z"/>
+</svg>
+
+<!-- يوتيوب -->
+<svg onclick="openyo()" viewBox="0 0 448 512">
+<path fill="rgb(255, 212, 59)" d="M549.7 124.1C543.5 100.4 524.9 81.8 501.4 75.5 458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5C51.2 81.8 32.7 100.4 26.4 124.1 15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8 42.6 11.5 213.4 11.5 213.4 11.5s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6l0-162.4 142.7 81.2-142.7 81.2z"/>
+</svg>
+</div>
+
+</div>
+
+<div id="player">👆@a.h.m.e.d.818</div>
+
+
+</div>
+
+<script>
+
+let game=document.getElementById("game");
+let player=document.getElementById("player");
+
+let bullets=[], enemies=[];
+
+let playerX=window.innerWidth/2;
+
+let started=false;
+
+// 🔊 أصوات
+<!--صوت الاعداء-->
+let shootSound=new Audio("https://actions.google.com/sounds/v1/alarms/phone_alerts_and_rings.ogg");
+<!--صوت الاطلاق-->
+let enemySound=new Audio("https://actions.google.com/sounds/v1/alarms/assorted_computer_sounds.ogg");
+
+// 🎯 توست
+let lastToast=0;
+function toast(msg){
+if(Date.now()-lastToast<1200) return;
+lastToast=Date.now();
+
+let t=document.getElementById("toast");
+t.innerText=msg;
+t.style.display="block";
+setTimeout(()=>t.style.display="none",900);
+}
+
+// 🟢 بدء اللعبة
+function startGame(){
+let name=document.getElementById("name").value || "أحمد";
+document.getElementById("pname").innerText=name;
+
+document.getElementById("startScreen").style.display="none";
+
+spawn();
+loop();
+
+started=true;
+}
+
+// 🔁 إعادة
+function restart(){
+location.reload();
+}
+
+// 💀 خسارة
+function gameOver(){
+
+if(document.getElementById("cheat").checked){
+toast("🛡️ الغش مفعل - لا خسارة");
+return;
+}
+
+document.getElementById("endScreen").style.display="flex";
+}
+
+// 👇 تحكم
+document.addEventListener("mousemove",(e)=>{
+playerX=e.clientX;
+
+if(!document.getElementById("ai").checked){
+player.style.left=playerX+"px";
+}
+});
+
+document.addEventListener("click",shoot);
+
+// 🔫 إطلاق
+function shoot(){
+
+if(!started) return;
+
+let b=document.createElement("div");
+b.className="bullet";
+b.style.left=player.offsetLeft+"px";
+b.style.bottom="60px";
+game.appendChild(b);
+bullets.push(b);
+
+if(document.getElementById("sound").checked){
+shootSound.play();
+}
+}
+
+// 👾 spawn
+function spawn(){
+setInterval(()=>{
+
+let e=document.createElement("div");
+e.className="enemy";
+
+let shapes=["👾","👹","👻","🤖","💀"];
+e.innerText=shapes[Math.floor(Math.random()*shapes.length)];
+
+e.style.left=Math.random()*90+"vw";
+e.style.top="0px";
+
+game.appendChild(e);
+enemies.push(e);
+
+if(document.getElementById("sound").checked){
+enemySound.play();
+}
+
+toast("👾 الاعداء قادمون صحصح يانجم!");
+
+},700);
+}
+
+// 🤖 AI
+function aiMove(){
+
+let target=null;
+let min=99999;
+
+enemies.forEach(e=>{
+let ex=e.getBoundingClientRect().left;
+let d=Math.abs(ex-playerX);
+if(d<min){
+min=d;
+target=e;
+}
+});
+
+if(!target) return;
+
+let tx=target.getBoundingClientRect().left;
+
+playerX += (tx>playerX)?6:-6;
+player.style.left=playerX+"px";
+
+if(Math.abs(tx-playerX)<20){
+shoot();
+}
+}
+
+// 🔁 loop
+function loop(){
+
+if(document.getElementById("ai").checked){
+aiMove();
+}
+
+bullets.forEach(b=>{
+b.style.bottom=(parseInt(b.style.bottom)+12)+"px";
+});
+
+enemies.forEach((e,ei)=>{
+
+e.style.top=(e.offsetTop+2)+"px";
+
+if(e.offsetTop>window.innerHeight){
+e.remove();
+enemies.splice(ei,1);
+
+gameOver();
+return;
+}
+
+bullets.forEach((b,bi)=>{
+if(hit(b,e)){
+e.remove();
+b.remove();
+
+enemies.splice(ei,1);
+bullets.splice(bi,1);
+
+toast("🔥 عااااااش يابرنس!");
+}
+});
+
+});
+
+requestAnimationFrame(loop);
+}
+
+// 💥 تصادم
+function hit(a,b){
+return a.getBoundingClientRect().top<b.getBoundingClientRect().bottom &&
+a.getBoundingClientRect().left<b.getBoundingClientRect().right &&
+a.getBoundingClientRect().right>b.getBoundingClientRect().left;
+}
+
+// 📞 تواصل
+function openWA(){
+window.open("https://wa.me/201096378895?text=مرحبا اريد التواصل معك بخصوص لعبة Shooter Game");
+}
+
+function openFB(){
+window.open("https://www.facebook.com/ahmedhamed818");
+}
+function openTT(){
+window.open("https://www.tiktok.com/@a.h.m.e.d.818");
+}
+function openyo(){
+window.open("https://www.tiktok.com/@a.h.m.e.d.818");
+}
+
+(() => {
+
+  // ===== RGB TOAST =====
+  const toast = document.createElement("div");
+  toast.style.position = "fixed";
+  toast.style.top = "60px";
+  toast.style.left = "50%";
+  toast.style.transform = "translateX(-50%)";
+  toast.style.padding = "10px 15px";
+  toast.style.borderRadius = "10px";
+  toast.style.fontWeight = "bold";
+  toast.style.zIndex = "99999";
+  toast.style.display = "none";
+  toast.style.animation = "rgb 1s infinite";
+  document.body.appendChild(toast);
+
+  const style = document.createElement("style");
+  style.innerHTML = `
+  @keyframes rgb {
+    0%{background:red;color:white}
+    25%{background:yellow;color:black}
+    50%{background:lime;color:black}
+    75%{background:cyan;color:black}
+    100%{background:pink;color:black}
+  }`;
+  document.head.appendChild(style);
+
+  function show(msg){
+    toast.innerText = msg;
+    toast.style.display = "block";
+    setTimeout(()=>toast.style.display="none",1200);
+  }
+
+  // ===== RIGHT CLICK =====
+  document.addEventListener("contextmenu", e=>{
+    e.preventDefault();
+    show("🚫 كليك يمين محظور!");
+  });
+
+  // ===== KEY PROTECTION =====
+  document.addEventListener("keydown", e=>{
+
+    // F12
+    if(e.key === "F12"){
+      e.preventDefault();
+      show("🛡️ DevTools محظور!");
+    }
+
+    // Ctrl + U
+    if(e.ctrlKey && e.key.toLowerCase() === "u"){
+      e.preventDefault();
+      show("🚫 عرض المصدر محظور!");
+    }
+
+    // Ctrl + Shift + I / J / C
+    if(e.ctrlKey && e.shiftKey){
+      const k = e.key.toLowerCase();
+      if(k === "i" || k === "j" || k === "c"){
+        e.preventDefault();
+        show("🛡️ محاولة اختراق تم منعها!");
+      }
+    }
+
+  });
+
+  // ===== DEVTOOLS DETECTION =====
+  setInterval(() => {
+    const devtools = window.outerWidth - window.innerWidth > 150 ||
+                     window.outerHeight - window.innerHeight > 150;
+
+    if(devtools){
+      show("⚠️ لا تحاول فتح أدوات المطور!");
+    }
+  }, 1000);
+
+})();
+</script>
+
+</body>
+</html>
